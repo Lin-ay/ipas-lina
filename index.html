@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Modul IPAS - Lina Marwati, S.Pd.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        
+        .sidebar-active { 
+            background: #10b981; 
+            color: white; 
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .materi-container h3 {
+            font-weight: 700;
+            color: #065f46;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid #10b981;
+            padding-left: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .materi-container p {
+            margin-bottom: 1rem;
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        .option-card {
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+        }
+
+        .option-card:hover { border-color: #10b981; background: #f0fdf4; }
+        .option-card.selected { border-color: #059669; background: #ecfdf5; font-weight: 600; }
+
+        .animate-fade { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .badge-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-emerald-800 text-white p-4 flex justify-between items-center sticky top-0 z-50 shadow-md">
+        <div class="flex items-center gap-2">
+            <span class="text-xl">📘</span>
+            <span class="font-bold text-sm tracking-tight">IPAS - Lina Marwati</span>
+        </div>
+        <button onclick="toggleSidebar()" class="bg-emerald-700 px-3 py-1 rounded text-xs font-bold uppercase">Menu</button>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-white border-r border-slate-200 z-40 transform -translate-x-full lg:translate-x-0 overflow-y-auto transition-transform duration-300">
+            <div class="p-6 border-b sticky top-0 bg-white z-10">
+                <h1 class="text-xl font-black text-emerald-700 leading-tight">E-Modul IPAS</h1>
+                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Lina Marwati, S.Pd.</p>
+            </div>
+            <nav class="p-4 space-y-2" id="nav-list">
+                <!-- Nav items generated via JS -->
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 lg:ml-72 min-h-screen p-4 md:p-10 lg:p-16">
+            <div id="content" class="max-w-4xl mx-auto">
+                <!-- Content injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Overlay for mobile -->
+    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <script>
+        const appData = [
+            {
+                id: "home",
+                title: "Beranda",
+                icon: "🏠"
+            },
+            {
+                id: 1,
+                title: "Bab 1: Makhluk Hidup",
+                icon: "🌿",
+                subBab: [
+                    { t: "Ciri Spesifik Makhluk Hidup", c: "Makhluk hidup harus memenuhi kriteria dasar: Respirasi (pertukaran gas), Nutrisi (energi), Gerak, Iritabilitas (peka rangsang), Tumbuh, Reproduksi, dan Ekskresi (pembuangan sisa metabolisme)." },
+                    { t: "Klasifikasi Makhluk Hidup", c: "Klasifikasi bertujuan mempermudah pengenalan. Sistem 5 Kingdom (Monera, Protista, Fungi, Plantae, Animalia) didasarkan pada tipe sel, jumlah sel, dan cara memperoleh nutrisi." },
+                    { t: "Interaksi dalam Ekosistem", c: "Interaksi antar komponen biotik meliputi simbiosis (mutualisme, komensalisme, parasitisme), kompetisi, dan predasi. Hal ini menjaga keseimbangan alam." },
+                    { t: "Aliran Energi & Rantai Makanan", c: "Energi mengalir dari matahari ke produsen, lalu ke konsumen. Piramida energi menunjukkan penurunan jumlah energi di setiap tingkat trofik akibat panas metabolisme." },
+                    { t: "Keseimbangan Lingkungan", c: "Keseimbangan lingkungan terganggu oleh aktivitas antropogenik. Pencemaran udara (gas CO2), air (limbah cair), dan tanah harus dimitigasi melalui prinsip 4R (Reduce, Reuse, Recycle, Replace)." }
+                ],
+                questions: [
+                    { q: "Jika populasi ular di sawah musnah diburu, dampak jangka panjang yang paling berbahaya bagi petani adalah...", o: ["Populasi elang meningkat drastis", "Populasi tikus meningkat tajam dan merusak panen padi", "Tanaman padi akan lebih cepat menguning", "Tanah sawah akan kehilangan unsur hara"], a: 1 },
+                    { q: "Fenomena etiolasi pada tanaman yang diletakkan di tempat gelap disebabkan oleh...", o: ["Kekurangan air", "Kelebihan nutrisi", "Tidak adanya cahaya yang menghambat kerja hormon auksin", "Suhu ruangan terlalu dingin"], a: 2 },
+                    { q: "Manakah tindakan mitigasi pencemaran air yang paling tepat di area industri?", o: ["Membuang limbah ke sungai saat hujan deras", "Mengolah limbah di Instalasi Pengolahan Air Limbah (IPAL) sebelum dibuang", "Menanam pohon di sekitar pabrik", "Mengubur limbah cair di dalam tanah"], a: 1 },
+                    { q: "Ciri makhluk hidup yang berfungsi untuk mempertahankan jenisnya dari kepunahan adalah...", o: ["Tumbuh", "Berkembang biak", "Bernapas", "Ekskresi"], a: 1 },
+                    { q: "Dalam piramida energi, energi yang tersedia paling besar terletak pada tingkat...", o: ["Konsumen Puncak", "Konsumen II", "Produsen", "Pengurai"], a: 2 },
+                    { q: "Analisis: Bakteri pengikat nitrogen di akar tanaman polong-polongan menunjukkan hubungan...", o: ["Mutualisme", "Komensalisme", "Parasitisme", "Kompetisi"], a: 0 },
+                    { q: "Ekskresi pada manusia yang mengeluarkan zat sisa berupa keringat dilakukan oleh organ...", o: ["Paru-paru", "Ginjal", "Hati", "Kulit"], a: 3 },
+                    { q: "Pencemaran udara yang menyebabkan hujan asam terutama disebabkan oleh oksida...", o: ["Oksigen", "Karbon", "Belerang dan Nitrogen", "Hidrogen"], a: 2 },
+                    { q: "Tindakan 'Reduce' dalam pengelolaan sampah plastik contohnya adalah...", o: ["Membuat kerajinan dari botol plastik", "Membawa tas belanja sendiri saat ke pasar", "Menjual botol bekas ke pemulung", "Membakar sampah plastik di halaman"], a: 1 },
+                    { q: "Urutan klasifikasi makhluk hidup dari tingkat tertinggi ke terendah adalah...", o: ["Spesies-Genus-Famili", "Kingdom-Filum-Kelas", "Spesies-Filum-Kingdom", "Famili-Kelas-Filum"], a: 1 }
+                ]
+            },
+            {
+                id: 2,
+                title: "Bab 2: Zat & Perubahannya",
+                icon: "🧪",
+                subBab: [
+                    { t: "Sifat Fisika dan Kimia Zat", c: "Sifat fisika dapat diamati tanpa mengubah zat (titik didih, massa jenis), sedangkan sifat kimia terkait reaksi (mudah terbakar, korosif)." },
+                    { t: "Perubahan Fisika vs Kimia", c: "Perubahan fisika bersifat sementara dan tidak menghasilkan zat baru (mencair, menguap). Perubahan kimia menghasilkan zat baru (pembakaran, perkaratan)." },
+                    { t: "Unsur, Senyawa, dan Campuran", c: "Unsur adalah zat tunggal. Senyawa adalah gabungan kimia unsur. Campuran adalah gabungan fisik zat yang masih memiliki sifat asalnya." },
+                    { t: "Metode Pemisahan Campuran", c: "Teknik memisahkan zat meliputi Filtrasi (ukuran partikel), Distilasi (titik didih), Kromatografi (kecepatan rambat), dan Sublimasi." },
+                    { t: "Massa Jenis dan Pengukuran", c: "Massa jenis (ρ = m/V) merupakan identitas zat. Benda akan mengapung jika massa jenisnya lebih kecil dari cairan di sekitarnya." }
+                ],
+                questions: [
+                    { q: "Perubahan materi berikut yang termasuk perubahan kimia adalah...", o: ["Air membeku", "Kayu terbakar menjadi abu", "Garam dilarutkan dalam air", "Lilin mencair"], a: 1 },
+                    { q: "Metode pemisahan campuran untuk memisahkan bensin dari minyak bumi adalah...", o: ["Filtrasi", "Sublimasi", "Distilasi bertingkat", "Kristalisasi"], a: 2 },
+                    { q: "Besi berkarat merupakan contoh perubahan kimia karena...", o: ["Terjadi perubahan warna saja", "Terbentuk zat baru hasil reaksi besi dengan oksigen dan air", "Besi menjadi lebih berat", "Besi menjadi mudah patah"], a: 1 },
+                    { q: "Zat tunggal yang tidak dapat diuraikan lagi secara kimia disebut...", o: ["Senyawa", "Campuran", "Unsur", "Larutan"], a: 2 },
+                    { q: "Air murni (H2O) dikelompokkan sebagai...", o: ["Unsur", "Senyawa", "Campuran Homogen", "Campuran Heterogen"], a: 1 },
+                    { q: "Alasan es batu terapung di atas air adalah...", o: ["Es lebih dingin", "Massa jenis es lebih kecil dari massa jenis air", "Es mengandung udara", "Volume es lebih kecil"], a: 1 },
+                    { q: "Berikut ini yang merupakan sifat kimia dari bensin adalah...", o: ["Cair pada suhu ruang", "Mudah menguap", "Mudah terbakar", "Berbau menyengat"], a: 2 },
+                    { q: "Pemisahan campuran berdasarkan perbedaan kecepatan merambat partikel zat dalam medium disebut...", o: ["Filtrasi", "Distilasi", "Kromatografi", "Kristalisasi"], a: 2 },
+                    { q: "Batu bermassa 150g dimasukkan ke air 50ml, volume naik jadi 80ml. Berapa massa jenisnya?", o: ["5 g/cm³", "1.875 g/cm³", "3 g/cm³", "2 g/cm³"], a: 0 },
+                    { q: "Contoh campuran heterogen dalam kehidupan sehari-hari adalah...", o: ["Sirup", "Udara bersih", "Air kopi yang berampas", "Cuka"], a: 2 }
+                ]
+            },
+            {
+                id: 3,
+                title: "Bab 3: Energi & Perubahannya",
+                icon: "⚡",
+                subBab: [
+                    { t: "Energi Kinetik dan Potensial", c: "Energi Kinetik terkait dengan gerak benda (Ek = 1/2 mv²), sedangkan Energi Potensial terkait kedudukan/ketinggian (Ep = mgh)." },
+                    { t: "Hukum Kekekalan Energi", c: "Energi tidak dapat diciptakan atau dimusnahkan, namun hanya berubah bentuk dari satu energi ke energi lainnya." },
+                    { t: "Energi Listrik dan Kimia", c: "Energi kimia tersimpan dalam bahan bakar atau baterai. Energi listrik dihasilkan dari perubahan energi lain seperti gerak atau cahaya." },
+                    { t: "Sumber Energi Terbarukan", c: "Sumber daya alam yang dapat diperbarui seperti cahaya matahari, angin, air (hidro), dan panas bumi (geotermal)." },
+                    { t: "Efisiensi dan Penghematan", c: "Efisiensi adalah perbandingan energi bermanfaat dengan energi total. Hemat energi berarti mengurangi penggunaan energi yang tidak perlu." }
+                ],
+                questions: [
+                    { q: "Perubahan energi yang terjadi pada setrika listrik adalah...", o: ["Listrik menjadi gerak", "Listrik menjadi panas", "Kimia menjadi panas", "Panas menjadi listrik"], a: 1 },
+                    { q: "Sebuah buah kelapa jatuh dari pohonnya. Perubahan energi yang terjadi adalah...", o: ["Kinetik menjadi Potensial", "Potensial menjadi Kinetik", "Kimia menjadi Gerak", "Listrik menjadi Panas"], a: 1 },
+                    { q: "Sumber energi yang tidak akan habis meskipun digunakan terus menerus adalah...", o: ["Batubara", "Minyak Bumi", "Gas Alam", "Angin"], a: 3 },
+                    { q: "Alat yang mengubah cahaya matahari menjadi energi listrik secara langsung adalah...", o: ["Generator", "Aki", "Panel Surya", "Dinamo"], a: 2 },
+                    { q: "Satuan SI untuk energi adalah...", o: ["Watt", "Joule", "Newton", "Volt"], a: 1 },
+                    { q: "Baterai merupakan contoh penyimpan energi...", o: ["Listrik", "Cahaya", "Kimia", "Gerak"], a: 2 },
+                    { q: "Logika: Mengapa lampu pijar terasa panas saat menyala lama?", o: ["Listrik berubah menjadi panas saja", "Efisiensi rendah, sebagian energi listrik terbuang sebagai panas", "Lampu menyerap panas dari udara", "Kaca lampu mengandung api"], a: 1 },
+                    { q: "Energi yang dimiliki benda karena geraknya disebut...", o: ["Energi Kalor", "Energi Potensial", "Energi Kinetik", "Energi Nuklir"], a: 2 },
+                    { q: "Tindakan berikut yang merupakan upaya penghematan energi adalah...", o: ["Mematikan lampu saat siang hari", "Menyalakan AC dengan pintu terbuka", "Menggunakan motor untuk jarak dekat", "Menyalakan TV saat tidur"], a: 0 },
+                    { q: "Panel surya bekerja berdasarkan efek...", o: ["Fotovoltaik", "Termoelektrik", "Dopler", "Rumah Kaca"], a: 0 }
+                ]
+            },
+            {
+                id: 4,
+                title: "Bab 4: Bumi & Antariksa",
+                icon: "🪐",
+                subBab: [
+                    { t: "Sistem Tata Surya", c: "Terdiri dari Matahari sebagai pusat dan 8 planet utama. Planet dikelompokkan menjadi Terestrial (dalam) dan Jovian (luar)." },
+                    { t: "Gerak Bumi dan Bulan", c: "Rotasi bumi menyebabkan siang-malam. Revolusi bumi menyebabkan pergantian musim. Revolusi bulan menyebabkan fase-fase bulan." },
+                    { t: "Struktur Lapisan Bumi", c: "Bumi terdiri dari Kerak (Crust), Mantel (Mantel), dan Inti (Core). Kerak bumi terbagi menjadi lempeng tektonik yang terus bergerak." },
+                    { t: "Atmosfer Bumi", c: "Lapisan gas yang melindungi bumi (Troposfer, Stratosfer, Mesosfer, Termosfer, Eksosfer). Stratosfer mengandung Ozon (O3)." },
+                    { t: "Fenomena Alam Astronomis", c: "Gerhana matahari terjadi saat bulan berada di antara bumi-matahari. Gerhana bulan terjadi saat bumi di antara matahari-bulan." }
+                ],
+                questions: [
+                    { q: "Penyebab terjadinya pergantian musim di bumi adalah...", o: ["Rotasi bumi", "Revolusi bumi", "Rotasi bulan", "Gravitasi matahari"], a: 1 },
+                    { q: "Planet yang dijulibi sebagai 'Planet Merah' adalah...", o: ["Venus", "Jupiter", "Mars", "Saturnus"], a: 2 },
+                    { q: "Lapisan atmosfer tempat terjadinya fenomena cuaca (hujan, petir) adalah...", o: ["Troposfer", "Stratosfer", "Termosfer", "Eksosfer"], a: 0 },
+                    { q: "Gerhana matahari terjadi apabila posisi benda langit sejajar dengan urutan...", o: ["Matahari - Bumi - Bulan", "Bumi - Matahari - Bulan", "Matahari - Bulan - Bumi", "Bulan - Matahari - Bumi"], a: 2 },
+                    { q: "Pusat tata surya kita adalah...", o: ["Bumi", "Bintang", "Matahari", "Galaksi Bimasakti"], a: 2 },
+                    { q: "Fungsi utama lapisan ozon di stratosfer bagi kehidupan adalah...", o: ["Menghasilkan oksigen", "Menyerap radiasi ultraviolet matahari", "Mengatur suhu udara", "Tempat satelit mengorbit"], a: 1 },
+                    { q: "Peristiwa pergeseran lempeng tektonik dapat menyebabkan...", o: ["Banjir", "Gempa Bumi", "Angin Topan", "Kemarau"], a: 1 },
+                    { q: "Satu-satunya satelit alami bumi adalah...", o: ["Titan", "Phobos", "Bulan", "Ganimede"], a: 2 },
+                    { q: "Planet terbesar dalam tata surya kita adalah...", o: ["Bumi", "Saturnus", "Neptunus", "Jupiter"], a: 3 },
+                    { q: "Analisis: Mengapa di kutub terjadi siang selama 6 bulan? Karena...", o: ["Bumi berotasi sangat lambat", "Kemiringan sumbu bumi terhadap bidang ekliptika", "Matahari bergerak menjauh", "Gravitasi kutub sangat kuat"], a: 1 }
+                ]
+            },
+            {
+                id: 5,
+                title: "Bab 5: Keruangan & Konektivitas",
+                icon: "🗺️",
+                subBab: [
+                    { t: "Letak Astronomis & Geografis", c: "Indonesia di 6°LU-11°LS dan 95°BT-141°BT. Berada di antara dua benua dan dua samudera, menjadikannya jalur perdagangan strategis." },
+                    { t: "Konektivitas Antar Ruang", c: "Perbedaan potensi daerah (interaksi spasial) menyebabkan terjadinya perpindahan barang, orang, dan jasa antar wilayah." },
+                    { t: "Pengaruh Waktu di Indonesia", c: "Indonesia terbagi menjadi 3 zona waktu: WIB (UTC+7), WITA (UTC+8), dan WIT (UTC+9) akibat rentang garis bujur yang luas." },
+                    { t: "Potensi Sumber Daya Alam", c: "Indonesia kaya akan SDA tambang, hutan, dan kelautan. Pengelolaannya harus berwawasan lingkungan." },
+                    { t: "Kependudukan Indonesia", c: "Masalah kependudukan meliputi jumlah penduduk besar, persebaran tidak merata, dan kualitas pendidikan/kesehatan." }
+                ],
+                questions: [
+                    { q: "Secara geografis, Indonesia terletak di antara dua benua, yaitu...", o: ["Asia dan Amerika", "Asia dan Australia", "Eropa dan Afrika", "Australia dan Afrika"], a: 1 },
+                    { q: "Jika di Jakarta (WIB) pukul 10.00, maka di Jayapura (WIT) pukul...", o: ["08.00", "09.00", "11.00", "12.00"], a: 3 },
+                    { q: "Faktor utama yang mendorong terjadinya interaksi antarruang adalah...", o: ["Kesamaan kebutuhan", "Perbedaan potensi dan sumber daya alam", "Suku bangsa yang sama", "Jarak yang sangat jauh"], a: 1 },
+                    { q: "Letak Indonesia yang berada di jalur khatulistiwa menyebabkan beriklim...", o: ["Subtropis", "Tropis", "Gurun", "Dingin"], a: 1 },
+                    { q: "Perpindahan penduduk dari desa ke kota disebut...", o: ["Transmigrasi", "Imigrasi", "Urbanisasi", "Emigrasi"], a: 2 },
+                    { q: "Samudera yang mengapit wilayah Indonesia adalah...", o: ["Hindia dan Pasifik", "Hindia dan Atlantik", "Pasifik dan Atlantik", "Arktik dan Pasifik"], a: 0 },
+                    { q: "Sumber daya alam yang tidak dapat diperbarui adalah...", o: ["Hutan", "Ikan", "Minyak Bumi", "Air"], a: 2 },
+                    { q: "Analisis: Mengapa Indonesia sering disebut paru-paru dunia?", o: ["Memiliki penduduk banyak", "Memiliki hutan hujan tropis yang luas", "Dikelilingi lautan luas", "Terletak di khatulistiwa"], a: 1 },
+                    { q: "Garis khayal yang membelah bumi menjadi bagian Utara dan Selatan disebut...", o: ["Garis Bujur", "Garis Lintang (Khatulistiwa)", "Garis Meridian", "Garis Tanggal"], a: 1 },
+                    { q: "Interaksi antarruang melalui perpindahan gagasan atau ide disebut...", o: ["Transportasi", "Komunikasi", "Migrasi", "Akulturasi"], a: 1 }
+                ]
+            },
+            {
+                id: 6,
+                title: "Bab 6: Interaksi & Sosialisasi",
+                icon: "🤝",
+                subBab: [
+                    { t: "Hakikat Interaksi Sosial", c: "Hubungan timbal balik antarindividu atau kelompok. Syaratnya adalah adanya Kontak Sosial dan Komunikasi." },
+                    { t: "Bentuk Interaksi Asosiatif", c: "Proses yang menyatukan masyarakat seperti Kerja Sama, Akomodasi, Akulturasi, dan Asimilasi." },
+                    { t: "Bentuk Interaksi Disosiatif", c: "Proses yang mengarah pada perpecahan seperti Persaingan (Kompetisi), Kontravensi, dan Pertentangan (Konflik)." },
+                    { t: "Lembaga Sosial", c: "Himpunan norma untuk memenuhi kebutuhan dasar manusia (Lembaga Keluarga, Pendidikan, Agama, Ekonomi, Politik)." },
+                    { t: "Sosialisasi & Identitas", c: "Proses penanaman nilai dan norma agar individu dapat hidup bermasyarakat. Agen utama: Keluarga, Sekolah, Teman Sebaya, Media Massa." }
+                ],
+                questions: [
+                    { q: "Syarat mutlak terjadinya interaksi sosial adalah...", o: ["Uang dan jabatan", "Kontak dan komunikasi", "Status dan peran", "Kesamaan suku"], a: 1 },
+                    { q: "Contoh interaksi sosial asosiatif dalam masyarakat adalah...", o: ["Tawuran antar pelajar", "Gotong royong membangun jembatan", "Persaingan bisnis", "Aksi unjuk rasa anarkis"], a: 1 },
+                    { q: "Lembaga sosial terkecil yang merupakan agen sosialisasi pertama adalah...", o: ["Sekolah", "Lembaga Agama", "Keluarga", "Lembaga Politik"], a: 2 },
+                    { q: "Proses peleburan dua budaya yang menghasilkan budaya baru tanpa menghilangkan ciri asli disebut...", o: ["Asimilasi", "Akulturasi", "Amalgamasi", "Akomodasi"], a: 1 },
+                    { q: "Seorang siswa belajar rajin agar menjadi juara kelas merupakan bentuk interaksi...", o: ["Konflik", "Akomodasi", "Kompetisi (Persaingan)", "Kontravensi"], a: 2 },
+                    { q: "Fungsi lembaga agama adalah untuk...", o: ["Mencari keuntungan", "Mengatur hubungan manusia dengan Tuhan dan sesama", "Membuat undang-undang", "Mengelola pasar"], a: 1 },
+                    { q: "Agen sosialisasi yang sangat berpengaruh pada remaja saat ini adalah...", o: ["Keluarga", "Media Massa (Internet)", "Lembaga Politik", "Lembaga Ekonomi"], a: 1 },
+                    { q: "Norma yang sanksinya paling tegas dan bersifat memaksa adalah...", o: ["Norma Agama", "Norma Hukum", "Norma Kesopanan", "Norma Kesusilaan"], a: 1 },
+                    { q: "Salah satu ciri interaksi sosial adalah...", o: ["Dilakukan sendiri", "Tidak memiliki tujuan", "Adanya dimensi waktu (past, present, future)", "Tidak memerlukan bahasa"], a: 2 },
+                    { q: "Konflik sosial dapat diselesaikan melalui cara damai yang disebut...", o: ["Kompetisi", "Akomodasi", "Kontravensi", "Amalgamasi"], a: 1 }
+                ]
+            },
+            {
+                id: 7,
+                title: "Bab 7: Ekonomi & Kesejahteraan",
+                icon: "💰",
+                subBab: [
+                    { t: "Kelangkaan & Kebutuhan", c: "Inti masalah ekonomi adalah kelangkaan (Scarcity), di mana kebutuhan manusia tak terbatas sedangkan alat pemuas terbatas." },
+                    { t: "Kegiatan Ekonomi", c: "Terdiri dari Produksi (menciptakan nilai guna), Distribusi (menyalurkan barang), dan Konsumsi (menghabiskan nilai guna)." },
+                    { t: "Permintaan dan Penawaran", c: "Hukum Permintaan: Harga naik, jumlah diminta turun. Hukum Penawaran: Harga naik, jumlah ditawarkan naik." },
+                    { t: "Pasar dan Harga", c: "Pasar adalah tempat bertemunya penjual dan pembeli. Harga pasar terbentuk dari keseimbangan antara permintaan dan penawaran." },
+                    { t: "Uang dan Lembaga Keuangan", c: "Uang berfungsi sebagai alat tukar sah. Bank Sentral (BI) bertugas menjaga kestabilan nilai rupiah." }
+                ],
+                questions: [
+                    { q: "Inti dari masalah ekonomi yang dihadapi manusia adalah...", o: ["Banyaknya pengangguran", "Kelangkaan sumber daya dibanding kebutuhan", "Harga barang yang terus naik", "Sifat manusia yang boros"], a: 1 },
+                    { q: "Kegiatan mengurangi atau menghabiskan nilai guna suatu barang disebut...", o: ["Produksi", "Konsumsi", "Distribusi", "Investasi"], a: 1 },
+                    { q: "Hukum permintaan menyatakan bahwa jika harga suatu barang naik, maka...", o: ["Jumlah yang diminta akan naik", "Jumlah yang diminta akan turun", "Jumlah yang diminta tetap", "Penawaran akan turun"], a: 1 },
+                    { q: "Orang atau badan yang melakukan kegiatan menyalurkan barang disebut...", o: ["Produsen", "Konsumen", "Distributor", "Investor"], a: 2 },
+                    { q: "Berikut ini merupakan contoh kebutuhan primer adalah...", o: ["Mobil mewah", "Makanan dan pakaian", "Piknik ke luar negeri", "Perhiasan emas"], a: 1 },
+                    { q: "Tempat bertemunya permintaan dan penawaran terhadap barang dan jasa disebut...", o: ["Bank", "Pasar", "Koperasi", "Kantor Pos"], a: 1 },
+                    { q: "Bank sentral di Indonesia adalah...", o: ["Bank Mandiri", "Bank Indonesia", "Bank BRI", "Bank BCA"], a: 1 },
+                    { q: "Salah satu faktor yang mempengaruhi penawaran adalah...", o: ["Selera masyarakat", "Pendapatan konsumen", "Biaya produksi", "Jumlah penduduk"], a: 2 },
+                    { q: "Uang kertas dan logam yang kita gunakan sehari-hari disebut uang...", o: ["Giral", "Kartal", "Digital", "Elektronik"], a: 1 },
+                    { q: "Tindakan ekonomi yang didasari dengan pengorbanan sekecil mungkin untuk hasil tertentu disebut...", o: ["Motif Ekonomi", "Prinsip Ekonomi", "Politik Ekonomi", "Hukum Ekonomi"], a: 1 }
+                ]
+            }
+        ];
+
+        let state = {
+            view: "home",
+            activeChapter: null,
+            quizActive: false,
+            quizStep: 0,
+            score: 0,
+            selected: null
+        };
+
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('overlay');
+            const isOpen = !sb.classList.contains('-translate-x-full');
+            if (isOpen) {
+                sb.classList.add('-translate-x-full');
+                ov.classList.add('hidden');
+            } else {
+                sb.classList.remove('-translate-x-full');
+                ov.classList.remove('hidden');
+            }
+        }
+
+        function navigate(viewId) {
+            state.view = viewId;
+            state.quizActive = false;
+            state.activeChapter = appData.find(d => d.id === viewId) || null;
+            state.quizStep = 0;
+            state.score = 0;
+            state.selected = null;
+            render();
+            window.scrollTo(0, 0);
+            if (window.innerWidth < 1024) {
+                const sb = document.getElementById('sidebar');
+                const ov = document.getElementById('overlay');
+                sb.classList.add('-translate-x-full');
+                ov.classList.add('hidden');
+            }
+        }
+
+        function startQuiz() {
+            state.quizActive = true;
+            render();
+            window.scrollTo(0,0);
+        }
+
+        function selectOption(idx) {
+            state.selected = idx;
+            render();
+        }
+
+        function submitAnswer() {
+            const currentQ = state.activeChapter.questions[state.quizStep];
+            if (state.selected === currentQ.a) {
+                state.score++;
+            }
+            
+            if (state.quizStep < state.activeChapter.questions.length - 1) {
+                state.quizStep++;
+                state.selected = null;
+                render();
+                window.scrollTo(0,0);
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            const content = document.getElementById('content');
+            const total = state.activeChapter.questions.length;
+            const percent = (state.score / total) * 100;
+            
+            content.innerHTML = `
+                <div class="bg-white p-10 rounded-3xl shadow-xl text-center border border-slate-100 animate-fade">
+                    <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">🏆</div>
+                    <h2 class="text-3xl font-bold mb-2">Latihan Selesai!</h2>
+                    <p class="text-slate-400 mb-8">Hasil evaluasi mandiri Anda pada ${state.activeChapter.title}</p>
+                    <div class="flex justify-center gap-10 mb-10">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-400">Skor Akhir</p>
+                            <p class="text-5xl font-black text-emerald-600">${percent.toFixed(0)}</p>
+                        </div>
+                        <div class="border-l pl-10 text-left">
+                            <p class="text-[10px] uppercase font-bold text-slate-400">Rincian</p>
+                            <p class="text-slate-700 font-bold">Benar: ${state.score}</p>
+                            <p class="text-slate-700 font-bold">Total: ${total}</p>
+                        </div>
+                    </div>
+                    <button onclick="navigate(${state.activeChapter.id})" class="bg-emerald-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-all">Kembali ke Materi</button>
+                </div>
+            `;
+        }
+
+        function render() {
+            const nav = document.getElementById('nav-list');
+            const content = document.getElementById('content');
+
+            // Render Nav
+            nav.innerHTML = appData.map(item => `
+                <button onclick="navigate(${typeof item.id === 'string' ? `'${item.id}'` : item.id})" class="w-full flex items-center gap-3 p-3 rounded-xl text-sm font-semibold transition-all ${state.view === item.id ? 'sidebar-active' : 'text-slate-500 hover:bg-slate-50'}">
+                    <span class="text-lg">${item.icon}</span> ${item.title}
+                </button>
+            `).join('');
+
+            if (state.view === "home") {
+                content.innerHTML = `
+                    <div class="py-6 lg:py-10 animate-fade">
+                        <div class="bg-emerald-600 text-white p-6 lg:p-10 rounded-[2.5rem] shadow-2xl mb-12 relative overflow-hidden">
+                            <div class="relative z-10">
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-white/20 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">E-Modul Kurikulum Merdeka</span>
+                                    <span class="badge-pulse bg-yellow-400 text-emerald-900 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1">
+                                        <span class="text-xs">🔥</span> Persiapan Ujian Sekolah
+                                    </span>
+                                </div>
+                                <h1 class="text-2xl lg:text-4xl font-black mt-2 mb-2">Projek Ilmu Pengetahuan Alam dan Sosial</h1>
+                                <p class="text-emerald-100 font-medium text-sm lg:text-base">Fase E - Sekolah Menengah Kejuruan (SMK)</p>
+                                <div class="mt-8 pt-8 border-t border-white/20 flex items-center gap-4">
+                                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl font-bold">LM</div>
+                                    <div>
+                                        <p class="text-[10px] opacity-70 uppercase font-bold">Pengembang:</p>
+                                        <p class="font-bold text-sm">Lina Marwati, S.Pd.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                                <div class="text-emerald-600 mb-4 text-2xl">⚡</div>
+                                <h3 class="font-bold mb-2">Materi Terstruktur</h3>
+                                <p class="text-sm text-slate-500 leading-relaxed">Setiap bab dirancang dengan minimal 5 sub-materi yang mendalam dan relevan.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                                <div class="text-emerald-600 mb-4 text-2xl">🧠</div>
+                                <h3 class="font-bold mb-2">Soal HOTS</h3>
+                                <p class="text-sm text-slate-500 leading-relaxed">Melatih kemampuan berpikir kritis dengan 10 soal analisis per bab.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                                <div class="text-emerald-600 mb-4 text-2xl">📱</div>
+                                <h3 class="font-bold mb-2">Multi-Perangkat</h3>
+                                <p class="text-sm text-slate-500 leading-relaxed">Belajar di mana saja, kapan saja dengan desain responsif modern.</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-12 text-center">
+                            <button onclick="navigate(1)" class="bg-emerald-600 text-white px-10 py-4 rounded-2xl font-black shadow-lg hover:bg-emerald-700 hover:scale-105 transition-all">Mulai Belajar Sekarang</button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.quizActive && state.activeChapter) {
+                const q = state.activeChapter.questions[state.quizStep];
+                content.innerHTML = `
+                    <div class="bg-white p-6 md:p-12 rounded-[2rem] shadow-xl border border-slate-100 animate-fade">
+                        <div class="flex justify-between items-center mb-10">
+                            <div>
+                                <h4 class="text-emerald-600 font-bold uppercase tracking-tighter text-[10px] lg:text-sm">${state.activeChapter.title}</h4>
+                                <p class="text-[10px] text-slate-400">Pertanyaan ${state.quizStep + 1} dari ${state.activeChapter.questions.length}</p>
+                            </div>
+                            <div class="h-2 w-24 lg:w-32 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${((state.quizStep + 1) / state.activeChapter.questions.length) * 100}%"></div>
+                            </div>
+                        </div>
+                        <h2 class="text-lg md:text-2xl font-bold text-slate-800 mb-10 leading-snug">${q.q}</h2>
+                        <div class="grid grid-cols-1 gap-4 mb-10">
+                            ${q.o.map((opt, i) => `
+                                <div onclick="selectOption(${i})" class="option-card p-4 lg:p-5 rounded-2xl flex items-center gap-4 ${state.selected === i ? 'selected' : ''}">
+                                    <span class="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-slate-50 border flex items-center justify-center font-bold text-slate-500 text-xs lg:text-sm">${String.fromCharCode(65+i)}</span>
+                                    <span class="text-xs md:text-base">${opt}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button onclick="submitAnswer()" ${state.selected === null ? 'disabled' : ''} class="w-full bg-emerald-600 text-white py-4 lg:py-5 rounded-2xl font-bold shadow-lg disabled:opacity-50 transition-all hover:bg-emerald-700">
+                            ${state.quizStep === state.activeChapter.questions.length - 1 ? 'Selesaikan Evaluasi' : 'Pertanyaan Berikutnya'}
+                        </button>
+                    </div>
+                `;
+            } else if (state.activeChapter) {
+                content.innerHTML = `
+                    <div class="animate-fade">
+                        <div class="flex items-center gap-4 mb-8">
+                            <div class="p-4 lg:p-5 bg-emerald-600 text-white rounded-3xl shadow-lg text-2xl lg:text-3xl font-bold">${state.activeChapter.icon}</div>
+                            <div>
+                                <h1 class="text-2xl lg:text-3xl font-black text-slate-800 leading-tight">${state.activeChapter.title}</h1>
+                                <p class="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Modul Pembelajaran Lengkap</p>
+                            </div>
+                        </div>
+                        
+                        <div class="materi-container bg-white p-6 md:p-12 rounded-[2rem] shadow-sm border border-slate-100 mb-10">
+                            ${state.activeChapter.subBab.map(sb => `
+                                <section class="mb-8">
+                                    <h3>${sb.t}</h3>
+                                    <p class="text-sm lg:text-base">${sb.c}</p>
+                                </section>
+                            `).join('')}
+                        </div>
+
+                        <div class="bg-emerald-50 p-6 lg:p-8 rounded-[2rem] border-2 border-dashed border-emerald-200 text-center">
+                            <h3 class="text-lg lg:text-xl font-bold text-emerald-900 mb-2">Uji Kemampuan (HOTS)</h3>
+                            <p class="text-[10px] lg:text-sm text-emerald-700 mb-8 max-w-md mx-auto">Tingkatkan pemahaman Anda dengan mengerjakan 10 butir soal analisis yang menantang untuk bab ini.</p>
+                            <button onclick="startQuiz()" class="bg-emerald-600 text-white px-10 lg:px-12 py-3 lg:py-4 rounded-2xl font-black shadow-lg hover:bg-emerald-700 transition-all">Mulai Kuis Sekarang</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
